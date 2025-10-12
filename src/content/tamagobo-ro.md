@@ -1,8 +1,8 @@
 ---
 title: "音大進学の決め手"
 date: "2025-06-30"
-author: "たまごぼーろ"
-tags: ["音大"]
+author: "tamagoboro"
+tags: ["ondai"]
 ---
 
 ### 進路を決めた理由

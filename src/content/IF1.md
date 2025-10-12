@@ -1,7 +1,7 @@
 ---
 title: "何もできず終わった現実"
 date: "2025-07-01"
-tags: ["現役","失敗談"]
+tags: ["geneki","shippai-dan"]
 author: "I.F"
 category: 
 ---

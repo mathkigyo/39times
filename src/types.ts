@@ -1,19 +1,27 @@
+// src/types.ts
+
+export type Tag = {
+  slug: string;
+  name: string;
+};
+
 export type Author = {
   slug: string;
   name: string;
-  bio: string;
-  field: '文系' | '理系';
-  hensachi?: number; // ← 任意（載せる人だけでOK）
+  bio?: string;
+  field?: string;
+  hensachi?: number;
 };
 
 export type Post = {
-  title: string;
   slug: string;
+  title: string;
   date: string;
-  author: string; // slug でOK
-  tags: string[];
-  category: 'study-log' | 'exam-results' | 'book-reviews' | ''; // ✅ 空もOKに！
+  tags?: string[];
+  author?: string;
+  category?: string;
   content: string;
   excerpt?: string;
   pv?: number;
+  image?: string;
 };

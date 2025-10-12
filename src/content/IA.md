@@ -2,7 +2,7 @@
 title: "11月からの勉強"
 date: "2025-07-08"
 author: "I.A"
-tags: ["総合型選抜"]
+tags: ["sogogata-senbatsu"]
 ---
 
 

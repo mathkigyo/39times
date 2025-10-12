@@ -1,23 +1,30 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import Link from 'next/link';
+// ✅ groupTagsByCategoryとTagをインポート
 import { groupTagsByCategory } from '@/lib/tags';
+import type { Tag } from '@/types';
 
+// ✅ propsの型を修正: string[] ではなく Tag[] を受け取る
 type Props = {
-  tags: string[]; // 表示対象のタグ（全投稿に使われているものだけ）
+  tags: Tag[];
 };
 
 export default function TagList({ tags }: Props) {
   const [query, setQuery] = useState('');
 
-  // 検索ワードでフィルター
-  const filteredTags = tags.filter((tag) =>
-    tag.toLowerCase().includes(query.toLowerCase())
-  );
+  // ✅ 検索対象をタグのnameに修正
+  const filteredTags = useMemo(() => {
+    return tags.filter((tag) =>
+      tag.name.toLowerCase().includes(query.toLowerCase())
+    );
+  }, [tags, query]);
 
-  // フィルター後のタグをカテゴリごとに分ける
-  const groupedTags = groupTagsByCategory(filteredTags);
+  // ✅ フィルター後のタグ（オブジェクトの配列）をカテゴリごとに分ける
+  const groupedTags = useMemo(() => {
+    return groupTagsByCategory(filteredTags.map(tag => tag.name));
+  }, [filteredTags]);
 
   return (
     <div>
@@ -37,15 +44,19 @@ export default function TagList({ tags }: Props) {
             <section key={category}>
               <h2 className="text-lg font-semibold mb-2">{category}</h2>
               <div className="flex flex-wrap gap-2">
-                {tags.map((tag) => (
-                  <Link
-                    key={tag}
-                    href={`/tags/${encodeURIComponent(tag)}`}
-                    className="text-sm bg-gray-200 px-3 py-1 rounded hover:bg-gray-300"
-                  >
-                    #{tag}
-                  </Link>
-                ))}
+                {/* ✅ スラッグでリンクを生成、日本語名で表示 */}
+                {tags.map((tag) => {
+                  const tagObject = filteredTags.find(t => t.name === tag);
+                  return (
+                    <Link
+                      key={tagObject?.slug || tag}
+                      href={`/tags/${tagObject?.slug || encodeURIComponent(tag)}`}
+                      className="text-sm bg-gray-200 px-3 py-1 rounded hover:bg-gray-300"
+                    >
+                      #{tag}
+                    </Link>
+                  );
+                })}
               </div>
             </section>
           ))}

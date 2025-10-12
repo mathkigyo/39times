@@ -1,8 +1,8 @@
 ---
 title: "自分らしく進んだ進路"
 date: "2025-06-26"
-tags: ["指定校推薦", "部活","映像授業"]
-author: "しろたん"
+tags: ["shiteiko-suisen", "bukatsu", "eizo-jugyo"]
+author: "shirotan"
 ---
 
 部活を3年生の秋まで続けたかったので自分には受験勉強との両立は難しいと思い指定校を選んだ。

@@ -1,8 +1,8 @@
 ---
 title: "自分に合う勉強法"
 date: "2025-07-08"
-author: "ゆで卵"
-tags: ["ポモドーロ法", "勉強法"]
+author: "yude-tamago"
+tags: ["pomodoro", "benkyoho"]
 category: study-log
 ---
 

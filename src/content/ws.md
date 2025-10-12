@@ -2,8 +2,7 @@
 title: "がっちり対策で合格"
 date: "2025-07-08"
 author: "ws"
-tags: [ "推薦", "総合型選抜"]
-
+tags: ["sogogata-senbatsu"]
 ---
 
 

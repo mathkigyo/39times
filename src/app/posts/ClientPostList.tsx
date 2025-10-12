@@ -4,6 +4,8 @@ import { useState, useMemo, useEffect } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import type { Post } from '@/types';
 import Link from 'next/link';
+// ✅ getTagNameBySlugをインポート
+import { getTagNameBySlug } from '@/lib/tags';
 
 type Props = {
   allPosts: Post[];
@@ -121,7 +123,10 @@ export default function ClientPostList({ allPosts, popular }: Props) {
                       key={tag}
                       className="text-xs bg-gray-200 text-gray-700 px-2 py-1 rounded"
                     >
-                      #{tag}
+                      {/* ✅ 修正箇所: スラッグから日本語名を取得して表示 */}
+                      <Link href={`/tags/${tag}`} className="hover:underline">
+                        #{getTagNameBySlug(tag)}
+                      </Link>
                     </span>
                   ))}
                 </div>

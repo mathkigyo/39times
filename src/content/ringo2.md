@@ -1,7 +1,7 @@
 ---
 title: "地理の勉強法"
 date: "2025-06-30"
-author: "りんご"
+author: "ringo"
 tags: ["地理", "勉強法"]
 category: study-log
 ---

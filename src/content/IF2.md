@@ -2,7 +2,7 @@
 title: "浪人の1年間"
 date: "2025-07-08"
 author: "I.F"
-tags: ["浪人", "挫折", "理系"]
+tags: ["ronin", "zasetsu", "rikei"] # <-- ここを修正
 ---
     
 ### 新たな決意

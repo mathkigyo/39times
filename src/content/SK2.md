@@ -1,9 +1,9 @@
 ---
 title: "名大工学部落ち立教大生の話【浪人編】"
 date: "2025-06-30"
-tags: ["名古屋大学", "立教大学","浪人"]
+tags: ["nagoya-daigaku", "rikkyo-daigaku", "ronin","kokuritsu"]
 author: "S.K"
-category: 
+category: blog
 image: 
 ---
 

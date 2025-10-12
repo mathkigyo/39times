@@ -1,218 +1,165 @@
-// app/page.tsx
+import { getPostBySlug, getAllPosts } from '@/lib/posts';
+import { getWeeklyPopularSlugs } from '@/lib/popular';
+import { getAuthorBySlug } from '@/lib/authors';
+import { notFound } from 'next/navigation';
+import { getTagNameBySlug } from '@/lib/tags';
+import { Metadata } from 'next';
+import MdxContent from '@/components/MdxContent';
 import Link from 'next/link';
-import { getAllPosts } from '@/lib/posts';
-import { getWeeklyPopularSlugs, getAllTimePopularSlugs } from '@/lib/popular';
-import { Pencil, Clock, Book, Sparkles, List, Tags, Users } from 'lucide-react';
-import type { Post } from '@/types';
-import type { Metadata } from 'next';
+import { bundleMDX } from 'mdx-bundler';
 
-// ✅ 修正済！asyncを外して、戻り値の型を明示
-export function generateMetadata(): Metadata {
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const post = getPostBySlug(params.slug);
+  if (!post) return {};
+
   return {
-    title: '39times - 受験生のための情報ブログ',
-    description: '大学生4人で運営中の受験生向けブログ。リアルな体験記や模試結果など、「本当に知りたい」情報をお届けします。',
+    title: post.title,
+    description: post.excerpt,
     openGraph: {
-      title: '39times - 受験生のための情報ブログ',
-      description: '大学生4人で運営中の受験生向けブログ。リアルな体験記や模試結果など、｢本当に知りたい｣情報をお届けします。',
-      url: 'https://39times.com/',
-      siteName: '39times',
-      images: [
-        {
-          url: 'https://39times.com/ogp.png',
-          width: 1200,
-          height: 630,
-          alt: '39times OGP',
-        },
-      ],
-      type: 'website',
+      title: post.title,
+      description: post.excerpt,
+      type: 'article',
+      ...(post.image && { images: [{ url: post.image }] }),
     },
-    twitter: {
-      card: 'summary_large_image',
-      title: '39times - 受験生のための情報ブログ',
-      description: '受験生のリアルな声と勉強記録をまとめた受験ブログ。',
-      images: ['https://39times.com/ogp.png'],
-    },
+    twitter: { card: 'summary_large_image' },
   };
 }
 
-export default async function Home() {
-  // 全記事データを取得
-  const posts: Post[] = getAllPosts();
+export default async function PostPage({ params }: { params: { slug: string } }) {
+  const post = getPostBySlug(params.slug);
+  if (!post) notFound();
 
-  // Weekly と All-Time の人気スラッグを並列フェッチ
-  const [weeklyPopular, allTimePopular] = await Promise.all([
-    getWeeklyPopularSlugs(),    // { slug: string; views: number }[]
-    getAllTimePopularSlugs(),   // { slug: string; views: number }[]
-  ]);
+  const allPosts = getAllPosts();
 
-  // 新着記事（最近5件）
-  const recentPosts: Post[] = [...posts]
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5);
+  // ✅ 同じ作者の記事
+  const sameAuthorPosts = post.author
+    ? allPosts.filter((p) => p.author === post.author && p.slug !== post.slug)
+    : [];
 
-  // --- Weekly Highlights 用配列作成 ---
-  const weeklyPosts = weeklyPopular
-    .map((wp) => {
-      const post = posts.find((p) => p.slug === wp.slug);
-      return post
-        ? ({ ...post, views: wp.views } as Post & { views: number })
-        : null;
-    })
-    .filter((p): p is Post & { views: number } => p !== null)
-    .sort((a, b) => b.views - a.views)
-    .slice(0, 5);
+ // ✅ 関連記事（同じタグを1つでも共有している記事）
+const relatedPosts =
+  (post.tags?.length ?? 0) > 0
+    ? allPosts.filter(
+        (p) =>
+          p.slug !== post.slug &&
+          (p.tags ?? []).some((tag) => (post.tags ?? []).includes(tag))
+      )
+    : [];
 
-  // --- All-Time Popular 用配列作成 ---
-  const allTimePosts = allTimePopular
-    .map((ap) => {
-      const post = posts.find((p) => p.slug === ap.slug);
-      return post
-        ? ({ ...post, views: ap.views } as Post & { views: number })
-        : null;
-    })
-    .filter((p): p is Post & { views: number } => p !== null)
-    .sort((a, b) => b.views - a.views)
-    .slice(0, 5);
+
+  const defaultImages: { [key: string]: string } = {
+    blog: '/images/blog.jpg',
+    'book-reviews': '/images/book-reviews.jpg',
+    'exam-results': '/images/exam-results.jpg',
+    'study-log': '/images/study-log.jpg',
+  };
+
+  const categoryKey = post.category as string | undefined;
+  let imageUrl = post.image || (categoryKey && defaultImages[categoryKey]) || defaultImages['blog'];
+
+  const mdxResult = await bundleMDX({ source: post.content });
+  const bundledCode = mdxResult.code;
+
+  const author = post.author ? getAuthorBySlug(post.author) : null;
+  const popular = await getWeeklyPopularSlugs();
+  const views = popular.find((p) => p.slug === post.slug)?.views ?? 0;
 
   return (
-    <main className="p-4 space-y-10">
-      {/* 📘 メインビジュアル */}
-      <section
-        className="relative text-white rounded-xl px-6 py-6 overflow-hidden h-[145px] md:h-[220px] flex flex-col justify-center"
-        style={{
-          backgroundImage: "url('/blog-picture.jpg')",
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-        }}
-      >
-        <div className="absolute inset-0 bg-black/30" />
-        <div className="relative z-10">
-          <h2 className="text-xl md:text-3xl font-bold mb-1">39timesへようこそ</h2>
-          <p className="text-xs md:text-sm">全国の頑張る受験生を応援しています</p>
+    <div className="container mx-auto px-4 py-8">
+      {/* 記事画像 */}
+      {imageUrl && (
+        <div className="mb-6">
+          <img
+            src={imageUrl}
+            alt={post.title}
+            className="rounded-lg shadow-md w-full object-cover"
+            style={{ maxHeight: '220px', height: 'auto', objectFit: 'cover' }}
+          />
         </div>
-      </section>
+      )}
 
-      {/* 📂 カテゴリ一覧 */}
-      <section>
-        <ul className="space-y-4">
-          <CategoryItem icon={<Sparkles />} label="新着記事" href="/posts" />
-          <CategoryItem icon={<List />} label="記事一覧" href="/posts" />
-          <CategoryItem icon={<Tags />} label="タグ一覧" href="/tags" />
-          <CategoryItem icon={<Users />} label="投稿者一覧" href="/authors" />
-          <CategoryItem icon={<Pencil />} label="勉強法" href="/category/study-log" />
-          <CategoryItem icon={<Clock />} label="模試結果" href="/category/exam-results" />
-          <CategoryItem icon={<Book />} label="参考書レビュー" href="/category/book-reviews" />
-        </ul>
-      </section>
+      <article>
+        {/* タイトル */}
+        <h1 className="text-3xl font-bold mb-4 leading-tight">{post.title}</h1>
 
-      {/* 🆕 新着記事 */}
-      <section>
-        <h2 className="text-xl font-semibold mb-4">-New-</h2>
-        {recentPosts.length === 0 ? (
-          <p className="text-gray-500">まだ記事がありません。</p>
-        ) : (
-          <div className="bg-white p-0 rounded-md border divide-y">
-            {recentPosts.map((post) => (
-              <div key={post.slug} className="hover:bg-gray-50 transition">
-                <Link href={`/posts/${post.slug}`} className="block px-4 py-3">
-                  <h3 className="text-base font-bold hover:underline text-black-700">{post.title}</h3>
-                  <p className="text-sm text-gray-500">{post.date}</p>
-                </Link>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 🔥 Weekly Highlights */}
-      <section>
-        <h2 className="text-xl font-semibold mb-4">-Weekly Highlights-</h2>
-        {weeklyPosts.length === 0 ? (
-          <p className="text-gray-500">まだ人気記事はありません。</p>
-        ) : (
-          <div className="bg-white p-0 rounded-md border divide-y">
-            {weeklyPosts.map((post) => (
-              <div key={post.slug} className="hover:bg-gray-50 transition">
-                <Link href={`/posts/${post.slug}`} className="block px-4 py-3">
-                  <h3 className="text-base font-bold hover:underline text-black-700">{post.title}</h3>
-                  <p className="text-sm text-gray-500">{post.views} views</p>
-                </Link>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 🔥 All-Time Popular */}
-      <section>
-        <h2 className="text-xl font-semibold mb-4">-All-Time Popular-</h2>
-        {allTimePosts.length === 0 ? (
-          <p className="text-gray-500">まだ人気記事はありません。</p>
-        ) : (
-          <div className="bg-white p-0 rounded-md border divide-y">
-            {allTimePosts.map((post) => (
-              <div key={post.slug} className="hover:bg-gray-50 transition">
-                <Link href={`/posts/${post.slug}`} className="block px-4 py-3">
-                  <h3 className="text-base font-bold hover:underline text-black-700">
-                    {post.title}
-                  </h3>
-                  <p className="text-sm text-gray-500">{post.views} views</p>
-                </Link>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* 📄 プライバシーポリシー & お問い合わせ */}
-      <footer className="pt-10 border-t mt-10 text-sm text-gray-500">
-        <ul className="space-y-2">
-          <li>
-            <Link href="/about" className="hover:underline text-blue-600">
-              運営情報
-            </Link>
-          </li>
-          <li>
-            <Link href="/privacy-policy" className="hover:underline text-blue-600">
-              プライバシーポリシー
-            </Link>
-          </li>
-          <li>
-            <a
-              href="https://forms.gle/vHR81RECEp8R672Y9"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:underline text-blue-600"
+        {/* 著者・日付・views */}
+        {author && (
+          <div className="flex flex-wrap items-center justify-start text-sm text-gray-600 mb-6 gap-2">
+            <Link
+              href={`/authors/${author.slug}`}
+              className="flex items-center hover:text-blue-600 transition-colors hover:underline"
             >
-              お問い合わせフォーム
-            </a>
-          </li>
-        </ul>
-        <p className="mt-4 text-xs">&copy; 2025 39times All rights reserved.</p>
-      </footer>
-    </main>
+              <span className="mr-1">👤</span>
+              <span>{author.name}</span>
+            </Link>
+            <span className="text-gray-400">•</span>
+            <time dateTime={post.date}>{post.date}</time>
+            <span className="text-gray-400">•</span>
+            <span>{views.toLocaleString()} views</span>
+          </div>
+        )}
+
+        {/* タグ一覧 */}
+        <div className="flex flex-wrap justify-start gap-2 mb-10">
+          {post.tags?.map((tagSlug) => (
+            <Link
+              key={tagSlug}
+              href={`/tags/${tagSlug}`}
+              className="text-xs font-medium bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full hover:bg-indigo-200 transition-colors"
+            >
+              #{getTagNameBySlug(tagSlug)}
+            </Link>
+          ))}
+        </div>
+
+        {/* 本文 */}
+        <div className="prose lg:prose-lg max-w-none mb-12">
+          <MdxContent code={bundledCode} />
+        </div>
+
+        {/* --- 同じ作者の記事 --- */}
+        {sameAuthorPosts.length > 0 && (
+          <section className="mb-10">
+            <h2 className="text-xl font-semibold mb-3">同じ作者の記事</h2>
+            <ul className="list-disc list-inside space-y-1 text-base">
+              {sameAuthorPosts.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/posts/${p.slug}`}
+                    className="text-blue-600 hover:underline"
+                  >
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {/* --- 関連記事 --- */}
+        {relatedPosts.length > 0 && (
+          <section>
+            <h2 className="text-xl font-semibold mb-3">関連記事</h2>
+            <ul className="list-disc list-inside space-y-1 text-base">
+              {relatedPosts.map((p) => (
+                <li key={p.slug}>
+                  <Link
+                    href={`/posts/${p.slug}`}
+                    className="text-blue-600 hover:underline"
+                  >
+                    {p.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+      </article>
+    </div>
   );
 }
 
-// 🧩 カテゴリカード
-function CategoryItem({
-  icon,
-  label,
-  href,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  href: string;
-}) {
-  return (
-    <Link href={href}>
-      <li className="flex items-center justify-between bg-white p-4 rounded shadow hover:bg-gray-100">
-        <div className="flex items-center gap-3 text-blue-900">
-          <div className="w-6 h-6">{icon}</div>
-          <span className="text-base font-medium">{label}</span>
-        </div>
-        <span className="text-blue-400">{'>'}</span>
-      </li>
-    </Link>
-  );
+export async function generateStaticParams() {
+  const posts = getAllPosts();
+  return posts.map((post) => ({ slug: post.slug }));
 }

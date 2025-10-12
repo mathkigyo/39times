@@ -2,7 +2,7 @@
 title: "私の受験"
 date: "2025-06-30"
 tags: ["文系"]
-author: "りんご"
+author: "ringo"
 category: 
 image: 
 ---

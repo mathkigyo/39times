@@ -1,7 +1,7 @@
 ---
 title: "日々の努力でつかみ取った合格"
 date: "2025-07-08"
-tags: ["指定校"]
+tags: ["shiteiko"]
 author: "yuk"
 ---
 
