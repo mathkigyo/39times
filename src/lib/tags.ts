@@ -1,6 +1,6 @@
 // src/lib/tags.ts
 
-import type { Author } from '@/types';
+//import type { Author } from '@/types';
 
 // タグとカテゴリが1対1で対応する形式
 export const tags = [
